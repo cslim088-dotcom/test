@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenRA Game Hub & Launcher</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: rgba(15, 23, 42, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --glow-ra: 0 0 30px rgba(239, 68, 68, 0.25);
+            --glow-td: 0 0 30px rgba(34, 197, 94, 0.25);
+            --glow-d2k: 0 0 30px rgba(245, 158, 11, 0.25);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(30, 41, 59, 0.5) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(17, 24, 39, 0.5) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        /* Glassmorphism Header */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+            margin-bottom: 3.5rem;
+            padding: 2.5rem 1.5rem;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Main Grid */
+        main {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Game Cards */
+        .game-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        /* Card Colors and Glows */
+        .game-card.red-alert {
+            --accent: #ef4444;
+            --accent-glow: var(--glow-ra);
+        }
+        .game-card.tiberian-dawn {
+            --accent: #22c55e;
+            --accent-glow: var(--glow-td);
+        }
+        .game-card.dune-2000 {
+            --accent: #f59e0b;
+            --accent-glow: var(--glow-d2k);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: var(--accent-glow), 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .game-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .game-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .game-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            min-height: 80px;
+        }
+
+        /* Launch Buttons */
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent), rgba(0,0,0,0.4));
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        }
+
+        .action-btn:hover {
+            box-shadow: 0 0 15px var(--accent);
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+
+        .folder-link {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            text-decoration: none;
+            transition: color 0.2s ease;
+            display: inline-block;
+        }
+
+        .folder-link:hover {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+
+        /* Developer Panel */
+        .dev-panel {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 1rem;
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .dev-section h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dev-list {
+            list-style: none;
+        }
+
+        .dev-list li {
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dev-list a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .dev-list a:hover {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        footer {
+            margin-top: 4rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.8rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 1200px;
+            padding-top: 1.5rem;
+        }
+
+        footer a {
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Responsive spacing adjustments */
+        @media(max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>OpenRA Game Center</h1>
+        <p class="subtitle">Welcome to your OpenRA gaming hub. Play classic RTS games or explore the source code directly from your workspace.</p>
+    </header>
+
+    <main>
+        <!-- Red Alert Card -->
+        <div class="game-card red-alert">
+            <div>
+                <div class="card-header">
+                    <span class="game-badge">Soviet vs Allies</span>
+                </div>
+                <h2 class="game-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    Red Alert
+                </h2>
+                <p class="game-desc">Command Allied or Soviet forces in the fight for world dominance. Classic warfare, tesla coils, and naval combat await.</p>
+            </div>
+            <div>
+                <a href="./Play-RedAlert.bat" class="action-btn">Launch Red Alert</a>
+                <center><a class="folder-link" href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Game/">Explore Game Folder</a></center>
+            </div>
+        </div>
+
+        <!-- Tiberian Dawn Card -->
+        <div class="game-card tiberian-dawn">
+            <div>
+                <div class="card-header">
+                    <span class="game-badge">GDI vs Nod</span>
+                </div>
+                <h2 class="game-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    Tiberian Dawn
+                </h2>
+                <p class="game-desc">Witness the birth of Tiberian warfare. Engage in combat as the Global Defense Initiative or the Brotherhood of Nod.</p>
+            </div>
+            <div>
+                <a href="./Play-TiberianDawn.bat" class="action-btn">Launch Tiberian Dawn</a>
+                <center><a class="folder-link" href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Game/">Explore Game Folder</a></center>
+            </div>
+        </div>
+
+        <!-- Dune 2000 Card -->
+        <div class="game-card dune-2000">
+            <div>
+                <div class="card-header">
+                    <span class="game-badge">Spice Warfare</span>
+                </div>
+                <h2 class="game-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    Dune 2000
+                </h2>
+                <p class="game-desc">Battle for the control of Arrakis. Harvest the spice, avoid the sandworms, and lead Atreides, Harkonnen, or Ordos to victory.</p>
+            </div>
+            <div>
+                <a href="./Play-Dune2000.bat" class="action-btn">Launch Dune 2000</a>
+                <center><a class="folder-link" href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Game/">Explore Game Folder</a></center>
+            </div>
+        </div>
+    </main>
+
+    <div class="dev-panel">
+        <div class="dev-section">
+            <h3>Local Workspace</h3>
+            <ul class="dev-list">
+                <li>📂 Source Code: <a href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Source/">OpenRA-Source/</a></li>
+                <li>🎮 Game Executables: <a href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Game/">OpenRA-Game/</a></li>
+                <li>📝 Readme File: <a href="file:///c:/Users/박정욱/OneDrive/바탕 화면/test2/OpenRA-Source/README.md">OpenRA-Source/README.md</a></li>
+            </ul>
+        </div>
+        
+        <div class="dev-section">
+            <h3>Launch Shortcuts</h3>
+            <ul class="dev-list">
+                <li>🔴 Red Alert: Double-click <code>Play-RedAlert.bat</code></li>
+                <li>🟢 Tiberian Dawn: Double-click <code>Play-TiberianDawn.bat</code></li>
+                <li>🟡 Dune 2000: Double-click <code>Play-Dune2000.bat</code></li>
+            </ul>
+        </div>
+
+        <div class="dev-section">
+            <h3>Online Resources</h3>
+            <ul class="dev-list">
+                <li>🌐 Official Website: <a href="https://www.openra.net" target="_blank">openra.net</a></li>
+                <li>💻 GitHub Repo: <a href="https://github.com/OpenRA/OpenRA" target="_blank">OpenRA/OpenRA</a></li>
+                <li>📖 Modding Guide: <a href="https://github.com/OpenRA/OpenRA/wiki" target="_blank">OpenRA Wiki Documentation</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <p>Created by Antigravity AI Coding Assistant. Game files owned by Westwood Studios / EA Games.</p>
+    </footer>
+
+</body>
+</html>
